@@ -348,11 +348,11 @@ button:disabled {
 }
 
 .sprite-toys {
-  background-image: url("assets/jugueteria.webp");
+  background-image: url("../assets/jugueteria.webp");
 }
 
 .sprite-school {
-  background-image: url("assets/libreria.webp");
+  background-image: url("../assets/libreria.webp");
 }
 
 .cover-photo {
@@ -1998,7 +1998,12 @@ button:disabled {
 
 /* ===== Pantallas de gestión: ABM y reportes ===== */
 .menu-gestion { display: flex; flex-wrap: wrap; gap: 8px 26px; padding: 20px 44px; background: var(--paper); border-bottom: 1px solid var(--line); font-size: .9rem; font-weight: 600; }
-.menu-gestion a:hover { color: var(--toy); }
+.menu-gestion a:hover, .menu-gestion button:hover { color: var(--toy); }
+.menu-gestion span { display: flex; flex-wrap: wrap; gap: 8px 26px; }
+.menu-gestion button { padding: 0; border: 0; background: none; font-weight: 600; }
+.aviso.error { color: #a13227; }
+.resumen { margin: 18px 0; font-weight: 600; }
+.tabla tr:first-child { font-weight: 600; }
 .gestion { padding: 36px 0 70px; overflow-x: auto; }
 .gestion h2 { width: 100%; font-size: 1.1rem; }
 .aviso { margin: 18px 0; color: var(--school); font-weight: 600; }
@@ -2008,3 +2013,17 @@ button:disabled {
 .tabla { width: 100%; border-collapse: collapse; background: var(--paper); font-size: .9rem; }
 .tabla th, .tabla td { padding: 10px 12px; border: 1px solid var(--line); text-align: left; }
 .tabla td a, .tabla td button { padding: 0; border: 0; background: none; text-decoration: underline; margin-right: 10px; }
+
+/* ===== Cuentas: ingresar, crear cuenta y nombre en el encabezado ===== */
+.mis-datos { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 10px 0 4px; }
+.mis-datos dt { color: var(--muted); }
+.mis-datos dd { margin: 0; font-weight: 600; }
+.perfil h2 { margin-top: 28px; font-size: 1.25rem; }
+.cuenta .form-gestion { flex-direction: column; align-items: stretch; max-width: 420px; }
+.gestion p a { text-decoration: underline; }
+.gestion > .button { margin-top: 18px; }
+.gestion { min-height: 60vh; }
+
+.product-stock.poco-stock { color: var(--toy); font-weight: 600; }   /* quedan menos de 5 */
+#dialog-stock { margin-top: 6px; font-size: .875rem; color: var(--muted); }
+#dialog-stock.poco-stock { color: var(--toy); }

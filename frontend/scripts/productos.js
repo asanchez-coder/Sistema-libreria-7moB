@@ -23,10 +23,9 @@ window.DATOS_CATALOGO = {
 async function cargarProductos() {
   let filas = [];
   try {
-    const respuesta = await fetch("api.php");
-    filas = await respuesta.json();
-  } catch {
-    alert("No se pudieron cargar los productos. Fijate que Apache y MySQL estén prendidos en XAMPP.");
+    filas = await api("tienda.php");
+  } catch (error) {
+    alert(error.message);
   }
   window.DATOS_CATALOGO.categorias.forEach(categoria => {
     categoria.productos = filas

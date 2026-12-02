@@ -1,0 +1,21 @@
+# Configuración de Apache para Alomer (usa mod_rewrite, que XAMPP ya trae prendido)
+
+# No mostrar la lista de archivos de una carpeta
+Options -Indexes
+
+# Al abrir http://localhost/alomer/ se muestra la tienda
+DirectoryIndex frontend/inicio.php
+
+RewriteEngine On
+
+# Archivos que no se pueden abrir desde el navegador: la base de datos, las partes de las páginas y la conexión
+RewriteRule ^db/ - [F]
+RewriteRule ^frontend/includes/ - [F]
+RewriteRule ^backend/(conn|comun)\.php$ - [F]
+
+# Si alguien escribe la dirección larga (/alomer/frontend/inicio.php), lo mandamos a la corta (/alomer/inicio)
+RewriteCond %{THE_REQUEST} \s(\S*/)frontend/(inicio|ingresar|registro|admin|perfil)\.php[\s?]
+RewriteRule ^frontend/ %1%2 [R=302,L]
+
+# Direcciones lindas: /inicio, /ingresar, /registro y /admin muestran las páginas de la carpeta frontend
+RewriteRule ^(inicio|ingresar|registro|admin|perfil)$ frontend/$1.php [L]

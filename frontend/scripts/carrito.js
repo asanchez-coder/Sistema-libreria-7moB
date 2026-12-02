@@ -4,14 +4,15 @@
   function crear(lista, guardado = []) {
     const catalogo = new Map(lista.filter(p => p && typeof p.id === "string" && Number.isFinite(p.precio) && p.precio >= 0).map(p => [p.id, p]));
     const cantidades = new Map();
+    function maximo(id) { return Math.min(MAX_CANTIDAD, catalogo.get(id)?.stock ?? 0); }
     function fijar(id, cantidad) {
-      if (!catalogo.has(id) || !Number.isInteger(cantidad) || cantidad < 0 || cantidad > MAX_CANTIDAD) return false;
+      if (!catalogo.has(id) || !Number.isInteger(cantidad) || cantidad < 0 || cantidad > maximo(id)) return false;
       if (cantidad === 0) cantidades.delete(id);
       else cantidades.set(id, cantidad);
       return true;
     }
     if (Array.isArray(guardado)) guardado.slice(0, 1000).forEach(fila => {
-      if (fila && Number.isInteger(fila.cantidad) && fila.cantidad > 0 && fila.cantidad <= MAX_CANTIDAD) fijar(fila.id, Math.min(MAX_CANTIDAD, (cantidades.get(fila.id) || 0) + fila.cantidad));
+      if (fila && Number.isInteger(fila.cantidad) && fila.cantidad > 0 && fila.cantidad <= MAX_CANTIDAD) fijar(fila.id, Math.min(maximo(fila.id), (cantidades.get(fila.id) || 0) + fila.cantidad));
     });
     function lineas() {
       return [...cantidades].map(([id, cantidad]) => {
@@ -22,7 +23,8 @@
     }
     return {
       fijar,
-      agregar(id) { const cantidad = cantidades.get(id) || 0; return cantidad < MAX_CANTIDAD && fijar(id, cantidad + 1); },
+      maximo,
+      agregar(id) { const cantidad = cantidades.get(id) || 0; return fijar(id, cantidad + 1); },
       quitar(id) { return cantidades.delete(id); },
       cantidad(id) { return cantidades.get(id) || 0; },
       lineas,

@@ -1,111 +1,37 @@
-DROP DATABASE IF EXISTS jugueteria_libreria;
+-- Datos de ejemplo de Alomer. Importar después de jugueteria_libreria.sql.
+USE jugueteria_libreria_v3;
 
-CREATE DATABASE jugueteria_libreria;
+-- Cuentas de prueba: se ingresa con el email y la contraseña (las contraseñas no se publican; en la base se guarda solo el hash):
+--   jorge.medina@ejemplo.com   (administrador: puede entrar al panel)
+--   martina.gomez@ejemplo.com   (usuario: puede comprar, no puede entrar al panel)
+-- Para que una cuenta sea administrador hay que cambiarlo acá, en la base. Por ejemplo:
+--   UPDATE CLIENTE SET rol = 'admin' WHERE email = 'martina.gomez@ejemplo.com';
 
-USE jugueteria_libreria;
+-- Clientes: no se escribe el rol, así que la base les pone 'usuario' (el valor por defecto)
+INSERT INTO CLIENTE (nombre, apellido, email, dni, direccion, clave) VALUES
+('Martina', 'Gómez', 'martina.gomez@ejemplo.com', '40111222', 'Belgrano 455', '$2y$10$xZ8hMZaPLuOaPnFuSMvtle/ZUEaRorgTmedngB6JvZkAjG0tJISu6'),
+('Lucas', 'Fernández', 'lucas.fernandez@ejemplo.com', '38222333', 'Zelarrayán 845', '$2y$10$5GGN868tORh2F4PTqo5vje.RjFU.tHNTbidZXlQs4cQaFwGT7Q9Zq'),
+('Sofía', 'Romano', 'sofia.romano@ejemplo.com', '42333444', 'Brown 320', '$2y$10$Ilsry45SxvM0.iBkbKm1yu8EouxzytCRxzXIBAyfE8BHaHlsl8S9S'),
+('Mateo', 'López', 'mateo.lopez@ejemplo.com', '39444555', 'Chiclana 610', '$2y$10$jsc0xutU7pOwu8uqwl8ugeqIU/J5tWl5ojVFuJH8WeAxz7vL4.g9u'),
+('Valentina', 'Martínez', 'valentina.martinez@ejemplo.com', '41555666', 'Estomba 1020', '$2y$10$k5klchhn.OaaPFrcrlHQL.13nsG.KzU8QlGBHf8o24sKjzRj7oHjy'),
+('Benjamín', 'Acosta', 'benjamin.acosta@ejemplo.com', '37666777', 'Rondeau 77', '$2y$10$k6zDoTHIY.mqDJIhCJ4QxuyYZTuJVI7K2QazxFNBa5cvZhLCdHhSS'),
+('Camila', 'Herrera', 'camila.herrera@ejemplo.com', '43777888', 'Donado 230', '$2y$10$KUbhieAjJ.Oq.7h9.l5ifOl8Eq6pNGsEjwLzfv/wZa7ss7pIqFizG'),
+('Tomás', 'Díaz', 'tomas.diaz@ejemplo.com', '36888999', 'Vieytes 1180', '$2y$10$.Lez5bXetbTeRuQnm4NPyuxEe.Qalyv.p8m1Pq3lLxtFPE2UuW65O');
 
-SHOW DATABASES;
-
-CREATE TABLE CLIENTE (
-    id_cliente   INT AUTO_INCREMENT,
-    nombre       VARCHAR(50) NOT NULL,
-    apellido     VARCHAR(50) NOT NULL,
-    PRIMARY KEY (id_cliente)
-);
-
-CREATE TABLE EMPLEADO (
-    id_empleado  INT AUTO_INCREMENT,
-    nombre       VARCHAR(50) NOT NULL,
-    apellido     VARCHAR(50) NOT NULL,
-    puesto       VARCHAR(50),
-    PRIMARY KEY (id_empleado)
-);
-
-CREATE TABLE VENTA (
-    id_venta     INT AUTO_INCREMENT,
-    fecha        DATE NOT NULL,
-    total        DECIMAL(10,2) NOT NULL,
-    id_empleado  INT NOT NULL,
-    id_cliente   INT NOT NULL,
-    PRIMARY KEY (id_venta),
-    FOREIGN KEY (id_empleado) REFERENCES EMPLEADO(id_empleado),
-    FOREIGN KEY (id_cliente)  REFERENCES CLIENTE(id_cliente)
-);
-
-CREATE TABLE PRODUCTO (
-    id_producto  INT AUTO_INCREMENT,
-    nombre       VARCHAR(100) NOT NULL,
-    descripcion  VARCHAR(255),
-    precio       DECIMAL(10,2) NOT NULL,
-    categoria    VARCHAR(50) NOT NULL,
-    stock        INT NOT NULL DEFAULT 0,
-    stock_minimo INT NOT NULL DEFAULT 0,
-    imagen       VARCHAR(100),
-    PRIMARY KEY (id_producto)
-);
-
-CREATE TABLE DETALLE_VENTA (
-    id_detalle_venta INT AUTO_INCREMENT,
-    cantidad         INT NOT NULL,
-    precio           DECIMAL(10,2) NOT NULL,
-    id_venta         INT NOT NULL,
-    id_producto      INT NOT NULL,
-    PRIMARY KEY (id_detalle_venta),
-    FOREIGN KEY (id_venta)    REFERENCES VENTA(id_venta),
-    FOREIGN KEY (id_producto) REFERENCES PRODUCTO(id_producto)
-);
-
-CREATE TABLE PROVEEDOR (
-    id_proveedor INT AUTO_INCREMENT,
-    nombre       VARCHAR(100) NOT NULL,
-    telefono     VARCHAR(20),
-    email        VARCHAR(100),
-    PRIMARY KEY (id_proveedor)
-);
-
-CREATE TABLE PROVEEDOR_PRODUCTO (
-    id_proveedor INT NOT NULL,
-    id_producto  INT NOT NULL,
-    precio_costo DECIMAL(10,2) NOT NULL,
-    PRIMARY KEY (id_proveedor, id_producto),
-    FOREIGN KEY (id_proveedor) REFERENCES PROVEEDOR(id_proveedor),
-    FOREIGN KEY (id_producto)  REFERENCES PRODUCTO(id_producto)
-);
-
-CREATE TABLE PEDIDO_COMPRA (
-    id_compra    INT AUTO_INCREMENT,
-    fecha        DATE NOT NULL,
-    id_proveedor INT NOT NULL,
-    PRIMARY KEY (id_compra),
-    FOREIGN KEY (id_proveedor) REFERENCES PROVEEDOR(id_proveedor)
-);
-
-CREATE TABLE DETALLE_COMPRA (
-    id_detalle_compra INT AUTO_INCREMENT,
-    cantidad          INT NOT NULL,
-    precio_costo      DECIMAL(10,2) NOT NULL,
-    id_compra         INT NOT NULL,
-    id_producto       INT NOT NULL,
-    PRIMARY KEY (id_detalle_compra),
-    FOREIGN KEY (id_compra)   REFERENCES PEDIDO_COMPRA(id_compra),
-    FOREIGN KEY (id_producto) REFERENCES PRODUCTO(id_producto)
-);
-
-INSERT INTO CLIENTE (nombre, apellido) VALUES
-('Martina', 'Gómez'),
-('Lucas', 'Fernández'),
-('Sofía', 'Romano'),
-('Mateo', 'López'),
-('Valentina', 'Martínez'),
-('Benjamín', 'Acosta'),
-('Camila', 'Herrera'),
-('Tomás', 'Díaz');
+-- Administrador
+INSERT INTO CLIENTE (nombre, apellido, email, dni, direccion, clave, rol) VALUES
+('Jorge', 'Medina', 'jorge.medina@ejemplo.com', '22000111', 'Sarmiento 1540', '$2y$10$H/BqTEbnHgLFT7UMvXoDNeAzI.hKVWPWwwrrIwo1PbC4d8D7f102q', 'admin');
 
 INSERT INTO EMPLEADO (nombre, apellido, puesto) VALUES
 ('Jorge', 'Medina', 'Dueño'),
 ('Laura', 'Benítez', 'Vendedora'),
 ('Diego', 'Suárez', 'Encargado de depósito'),
 ('Paula', 'Romero', 'Ventas online');
+
+-- Usuarios de los empleados (la página ya no entra con estos: las cuentas están en CLIENTE)
+INSERT INTO USUARIO (email, clave, rol, id_empleado) VALUES
+('admin@ejemplo.com', '$2y$10$H/BqTEbnHgLFT7UMvXoDNeAzI.hKVWPWwwrrIwo1PbC4d8D7f102q', 'admin', 1),
+('empleado@ejemplo.com', '$2y$10$xZ8hMZaPLuOaPnFuSMvtle/ZUEaRorgTmedngB6JvZkAjG0tJISu6', 'empleado', 2);
 
 INSERT INTO PRODUCTO (nombre, descripcion, precio, categoria, stock, stock_minimo, imagen) VALUES
 ('Domino Premium', '28 fichas · estilo madera', 22800, 'Juegos de mesa', 8, 3, 'img/Domino 2.png'),

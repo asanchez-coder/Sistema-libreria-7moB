@@ -68,6 +68,15 @@
     }
     return contenedor;
   }
+  // Stock del producto: si quedan menos de 5, se avisa en otro color
+  const POCO_STOCK = 5;
+  function crearStock(producto, etiqueta) {
+    const pocos = producto.stock > 0 && producto.stock < POCO_STOCK;
+    let texto = `Stock: ${producto.stock}`;
+    if (producto.stock === 0) texto = "Sin stock";
+    else if (pocos) texto = producto.stock === 1 ? "¡Queda solo 1 unidad!" : `¡Quedan solo ${producto.stock} unidades!`;
+    return elemento(etiqueta, pocos ? "product-stock poco-stock" : "product-stock", texto);
+  }
   function crearTarjeta(producto, categoria) {
     productos.set(producto.id, { producto, categoria });
     const articulo = elemento("article", "product-article product-card");
@@ -86,7 +95,7 @@
     filaPrecio.append(elemento("span", "product-price", formatoPrecio.format(producto.precio)));
     if (datos.modoMuestra) filaPrecio.append(elemento("span", "price-caption", "Precio de muestra"));
     detalle.append(filaPrecio);
-    detalle.append(elemento("span", "product-stock", producto.stock > 0 ? `Stock: ${producto.stock}` : "Sin stock"));
+    detalle.append(crearStock(producto, "span"));
     boton.append(imagen, detalle);
     articulo.append(boton);
     const acciones = elemento("div", "product-actions");
@@ -157,6 +166,7 @@
     document.getElementById("dialog-category").textContent = categoria.nombre;
     document.getElementById("dialog-description").textContent = producto.detalle;
     document.getElementById("dialog-price").textContent = formatoPrecio.format(producto.precio);
+    document.getElementById("dialog-stock").replaceWith(Object.assign(crearStock(producto, "p"), { id: "dialog-stock" }));
     document.getElementById("dialog-add").dataset.agregar = producto.id;
     document.getElementById("dialog-add").disabled = producto.stock === 0;
     document.getElementById("dialog-feedback").textContent = "";
@@ -214,12 +224,12 @@
       menos.type = "button"; menos.dataset.cambiar = producto.id; menos.dataset.paso = "-1";
       menos.setAttribute("aria-label", `Quitar una unidad de ${producto.nombre}`);
       const entrada = elemento("input", "quantity-input");
-      entrada.type = "number"; entrada.min = "1"; entrada.max = String(window.CarritoAlomer.MAX_CANTIDAD); entrada.step = "1";
+      entrada.type = "number"; entrada.min = "1"; entrada.max = String(carrito.maximo(producto.id)); entrada.step = "1";
       entrada.value = cantidad; entrada.inputMode = "numeric"; entrada.dataset.cantidad = producto.id;
       entrada.setAttribute("aria-label", `Cantidad de ${producto.nombre}`);
       const mas = elemento("button", "quantity-button", "+");
       mas.type = "button"; mas.dataset.cambiar = producto.id; mas.dataset.paso = "1";
-      mas.disabled = cantidad >= window.CarritoAlomer.MAX_CANTIDAD;
+      mas.disabled = cantidad >= carrito.maximo(producto.id);
       mas.setAttribute("aria-label", `Agregar una unidad de ${producto.nombre}`);
       controles.append(menos, entrada, mas);
       detalle.append(controles);
@@ -250,14 +260,14 @@
       if (carrito.agregar(agregar.dataset.agregar)) {
         aplicarCambio();
         anunciar(`${productos.get(agregar.dataset.agregar).producto.nombre} agregado al carrito`);
-      } else anunciar(`Podés elegir hasta ${window.CarritoAlomer.MAX_CANTIDAD} unidades de cada producto.`);
+      } else anunciar(`No hay más stock: podés elegir hasta ${carrito.maximo(agregar.dataset.agregar)} unidades.`);
       return;
     }
     const cambiar = evento.target.closest("[data-cambiar]");
     if (cambiar) {
       const id = cambiar.dataset.cambiar;
       carrito.fijar(id, carrito.cantidad(id) + Number(cambiar.dataset.paso)); aplicarCambio();
-      recuperarFoco(id, cambiar.dataset.paso === "1" && carrito.cantidad(id) < window.CarritoAlomer.MAX_CANTIDAD ? '[data-paso="1"]' : '[data-paso="-1"]');
+      recuperarFoco(id, cambiar.dataset.paso === "1" && carrito.cantidad(id) < carrito.maximo(id) ? '[data-paso="1"]' : '[data-paso="-1"]');
       return;
     }
     const quitar = evento.target.closest("[data-quitar]");
@@ -274,32 +284,31 @@
     const n = Number(entrada.value);
     if (!entrada.value.trim() || n < 1 || !carrito.fijar(id, n)) {
       entrada.value = carrito.cantidad(id);
-      anunciar(`Ingresá una cantidad entera entre 1 y ${window.CarritoAlomer.MAX_CANTIDAD}.`);
+      anunciar(`Ingresá una cantidad entera entre 1 y ${carrito.maximo(id)}.`);
     } else { aplicarCambio(); recuperarFoco(id, "[data-cantidad]"); }
   });
   document.getElementById("open-cart").addEventListener("click", () => {
     renderizarCarrito(); dialogCarrito.showModal(); actualizarBloqueo();
   });
-  // Confirmar compra: manda el formulario a la API y muestra su respuesta, sin salir de la página
-  document.getElementById("form-compra").addEventListener("submit", async evento => {
+  // Confirmar compra: manda el carrito a la API y muestra su respuesta, sin salir de la página.
+  // La venta queda a nombre de la cuenta que ingresó (sin cuenta, el formulario no aparece).
+  document.getElementById("form-compra")?.addEventListener("submit", async evento => {
     evento.preventDefault();
     const formulario = evento.target;
     const boton = formulario.querySelector("button");
     const aviso = document.getElementById("compra-dialog");
     const mensaje = document.getElementById("compra-mensaje");
-    document.getElementById("carrito-datos").value = JSON.stringify(carrito.serializar());
     boton.disabled = true;   // evita que un doble clic guarde la compra dos veces
     try {
-      const respuesta = await fetch("api.php", { method: "POST", body: new FormData(formulario) });
-      const resultado = await respuesta.json();
+      const resultado = await api("comprar.php", "POST", { carrito: carrito.serializar() });
       mensaje.textContent = resultado.mensaje;
-      if (respuesta.ok) {
-        carrito = window.CarritoAlomer.crear(listaProductos);   // vacía el carrito
-        aplicarCambio();
-        aviso.addEventListener("close", () => location.reload());   // al aceptar, recarga con el stock nuevo
-      }
-    } catch {
-      mensaje.textContent = "No se pudo guardar la compra. Fijate que Apache y MySQL estén prendidos en XAMPP.";
+      carrito = window.CarritoAlomer.crear(listaProductos);   // vacía el carrito
+      aplicarCambio();
+      aviso.addEventListener("close", () => location.reload());   // al aceptar, recarga con el stock nuevo
+    } catch (error) {
+      mensaje.textContent = error.message;
+      // 409 = sin stock o producto de baja: al aceptar, recarga para mostrar el stock actualizado
+      if (error.codigo === 409) aviso.addEventListener("close", () => location.reload(), { once: true });
     }
     boton.disabled = false;
     aviso.showModal();
