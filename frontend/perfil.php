@@ -1,11 +1,7 @@
 <?php
 // Mi perfil: mis datos, cambiar mi dirección y mis pedidos. Dirección: /perfil
-require __DIR__ . "/../backend/conn.php";
-$usuario = usuarioActual();
-if (!$usuario) {                      // nadie ingresó: primero tiene que ingresar
-    header("Location: ingresar");
-    exit;
-}
+// Esta página no habla con el backend: cuenta.js le pregunta a la API quién ingresó.
+// Si nadie ingresó, te manda a ingresar.
 $pagina  = "perfil";
 $titulo  = "Mi perfil · Alomer";
 $scripts = ["perfil.js"];

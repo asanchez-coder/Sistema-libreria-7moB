@@ -144,4 +144,14 @@ document.querySelectorAll("[data-abm]").forEach(formulario => {
 document.querySelectorAll("[data-categorias]").forEach(lista => {
   window.DATOS_CATALOGO.categorias.forEach(categoria => lista.append(new Option(categoria.nombre)));
 });
-intentar(() => abrir("productos"));
+// Espera a que cuenta.js le pregunte a la API quién ingresó: el panel solo se muestra a un administrador
+sesionLista.then(cuenta => {
+  if (!cuenta) return;                                   // nadie ingresó: cuenta.js ya lo manda a ingresar
+  if (cuenta.rol !== "admin") {                          // usuario común: no ve el panel
+    document.getElementById("sin-permiso").hidden = false;
+    return;
+  }
+  document.getElementById("menu-panel").hidden = false;
+  document.getElementById("contenido").hidden = false;
+  intentar(() => abrir("productos"));
+});

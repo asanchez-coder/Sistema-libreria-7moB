@@ -1,5 +1,3 @@
--- Estructura de la base de Alomer: tablas, claves primarias (PK) y foráneas (FK).
--- Importar primero este archivo y después insert.sql. Ojo: empieza borrando la base.
 DROP DATABASE IF EXISTS jugueteria_libreria_v3;
 
 CREATE DATABASE jugueteria_libreria_v3;
@@ -87,30 +85,23 @@ CREATE TABLE PROVEEDOR (
     PRIMARY KEY (id_proveedor)
 );
 
-CREATE TABLE PROVEEDOR_PRODUCTO (
-    id_proveedor INT NOT NULL,
-    id_producto  INT NOT NULL,
-    precio_costo DECIMAL(10,2) NOT NULL,
-    PRIMARY KEY (id_proveedor, id_producto),
-    FOREIGN KEY (id_proveedor) REFERENCES PROVEEDOR(id_proveedor),
-    FOREIGN KEY (id_producto)  REFERENCES PRODUCTO(id_producto)
-);
-
-CREATE TABLE PEDIDO_COMPRA (
+CREATE TABLE COMPRA (
     id_compra    INT AUTO_INCREMENT,
-    fecha        DATE NOT NULL,
     id_proveedor INT NOT NULL,
+    id_empleado  INT NOT NULL,
     PRIMARY KEY (id_compra),
-    FOREIGN KEY (id_proveedor) REFERENCES PROVEEDOR(id_proveedor)
+    FOREIGN KEY (id_proveedor) REFERENCES PROVEEDOR(id_proveedor),
+    FOREIGN KEY (id_empleado)  REFERENCES EMPLEADO(id_empleado)
 );
 
 CREATE TABLE DETALLE_COMPRA (
     id_detalle_compra INT AUTO_INCREMENT,
     cantidad          INT NOT NULL,
+    fecha             DATE NOT NULL,
     precio_costo      DECIMAL(10,2) NOT NULL,
     id_compra         INT NOT NULL,
     id_producto       INT NOT NULL,
     PRIMARY KEY (id_detalle_compra),
-    FOREIGN KEY (id_compra)   REFERENCES PEDIDO_COMPRA(id_compra),
+    FOREIGN KEY (id_compra)   REFERENCES COMPRA(id_compra),
     FOREIGN KEY (id_producto) REFERENCES PRODUCTO(id_producto)
 );

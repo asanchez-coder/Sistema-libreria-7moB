@@ -1,7 +1,6 @@
 <?php
 // Tienda: catálogo, carrito y compra. Dirección: /inicio
-require __DIR__ . "/../backend/conn.php";
-$usuario = usuarioActual();
+// Esta página no habla con el backend: cuenta.js le pregunta a la API quién ingresó.
 $pagina  = "inicio";
 $titulo  = "Alomer · Juguetería & Librería";
 $scripts = ["productos.js", "carrito.js", "tienda.js"];
@@ -57,20 +56,18 @@ include __DIR__ . "/includes/header.php";
     <div class="cart-heading"><div><span class="eyebrow">TU SELECCIÓN</span><h2 id="cart-title">Tu carrito</h2></div><button type="button" class="icon-button" id="close-cart" aria-label="Cerrar carrito">×</button></div>
     <div class="cart-empty" id="cart-empty"><span data-cart-icon></span><h3>Tu carrito está vacío</h3><p>Elegí productos del catálogo para armar tu pedido.</p><button type="button" class="button button-dark" data-close-cart>Explorar productos</button></div>
     <div id="cart-content" hidden><ul class="cart-items" id="cart-items"></ul><div class="cart-summary"><div class="cart-total-row" aria-live="polite" aria-atomic="true"><span>Total de productos</span><strong id="cart-total">$ 0</strong></div><p class="cart-sample-note" id="cart-sample-note">Total ilustrativo: los productos y precios son de muestra.</p>
-<?php if ($usuario): ?>
-      <!-- Con cuenta: JavaScript manda el carrito a la API (backend/comprar.php) y la venta queda a nombre de esta cuenta -->
-      <form class="form-compra" id="form-compra">
-        <p>Comprás con tu cuenta: <strong><?= htmlspecialchars($usuario["nombre"] . " " . $usuario["apellido"]) ?></strong> (DNI <?= $usuario["dni"] ?>)</p>
+      <!-- Con cuenta: JavaScript manda el carrito a la API (backend/comprar.php) y la venta queda a nombre de esta cuenta.
+           cuenta.js muestra este formulario o el de abajo según haya cuenta o no -->
+      <form class="form-compra" id="form-compra" data-con-cuenta hidden>
+        <p>Comprás con tu cuenta: <strong data-nombre-completo></strong> (DNI <span data-dni></span>)</p>
         <button type="submit" class="button button-dark">Confirmar compra</button>
       </form>
-<?php else: ?>
       <!-- Sin cuenta no se puede comprar -->
-      <div class="form-compra">
+      <div class="form-compra" data-sin-cuenta>
         <p>Para comprar necesitás una cuenta.</p>
         <a class="button button-dark" href="ingresar">Ingresar</a>
         <a class="button button-outline" href="registro">Crear cuenta</a>
       </div>
-<?php endif; ?>
       <a id="cart-order" class="button whatsapp-order" target="_blank" rel="noopener noreferrer" hidden>Consultar pedido por WhatsApp</a><p class="cart-contact-note" id="cart-contact-note" hidden>El contacto de WhatsApp estará disponible próximamente.</p><button type="button" class="button button-outline continue-shopping" data-close-cart>Seguir eligiendo</button></div></div>
   </dialog>
 

@@ -1,13 +1,8 @@
--- Datos de ejemplo de Alomer. Importar después de jugueteria_libreria.sql.
 USE jugueteria_libreria_v3;
 
 -- Cuentas de prueba: se ingresa con el email y la contraseña (las contraseñas no se publican; en la base se guarda solo el hash):
 --   jorge.medina@ejemplo.com   (administrador: puede entrar al panel)
 --   martina.gomez@ejemplo.com   (usuario: puede comprar, no puede entrar al panel)
--- Para que una cuenta sea administrador hay que cambiarlo acá, en la base. Por ejemplo:
---   UPDATE CLIENTE SET rol = 'admin' WHERE email = 'martina.gomez@ejemplo.com';
-
--- Clientes: no se escribe el rol, así que la base les pone 'usuario' (el valor por defecto)
 INSERT INTO CLIENTE (nombre, apellido, email, dni, direccion, clave) VALUES
 ('Martina', 'Gómez', 'martina.gomez@ejemplo.com', '40111222', 'Belgrano 455', '$2y$10$xZ8hMZaPLuOaPnFuSMvtle/ZUEaRorgTmedngB6JvZkAjG0tJISu6'),
 ('Lucas', 'Fernández', 'lucas.fernandez@ejemplo.com', '38222333', 'Zelarrayán 845', '$2y$10$5GGN868tORh2F4PTqo5vje.RjFU.tHNTbidZXlQs4cQaFwGT7Q9Zq'),
@@ -18,7 +13,6 @@ INSERT INTO CLIENTE (nombre, apellido, email, dni, direccion, clave) VALUES
 ('Camila', 'Herrera', 'camila.herrera@ejemplo.com', '43777888', 'Donado 230', '$2y$10$KUbhieAjJ.Oq.7h9.l5ifOl8Eq6pNGsEjwLzfv/wZa7ss7pIqFizG'),
 ('Tomás', 'Díaz', 'tomas.diaz@ejemplo.com', '36888999', 'Vieytes 1180', '$2y$10$.Lez5bXetbTeRuQnm4NPyuxEe.Qalyv.p8m1Pq3lLxtFPE2UuW65O');
 
--- Administrador
 INSERT INTO CLIENTE (nombre, apellido, email, dni, direccion, clave, rol) VALUES
 ('Jorge', 'Medina', 'jorge.medina@ejemplo.com', '22000111', 'Sarmiento 1540', '$2y$10$H/BqTEbnHgLFT7UMvXoDNeAzI.hKVWPWwwrrIwo1PbC4d8D7f102q', 'admin');
 
@@ -28,7 +22,6 @@ INSERT INTO EMPLEADO (nombre, apellido, puesto) VALUES
 ('Diego', 'Suárez', 'Encargado de depósito'),
 ('Paula', 'Romero', 'Ventas online');
 
--- Usuarios de los empleados (la página ya no entra con estos: las cuentas están en CLIENTE)
 INSERT INTO USUARIO (email, clave, rol, id_empleado) VALUES
 ('admin@ejemplo.com', '$2y$10$H/BqTEbnHgLFT7UMvXoDNeAzI.hKVWPWwwrrIwo1PbC4d8D7f102q', 'admin', 1),
 ('empleado@ejemplo.com', '$2y$10$xZ8hMZaPLuOaPnFuSMvtle/ZUEaRorgTmedngB6JvZkAjG0tJISu6', 'empleado', 2);
@@ -107,41 +100,34 @@ INSERT INTO DETALLE_VENTA (cantidad, precio, id_venta, id_producto) VALUES
 (1, 21800, 8, 13),
 (1, 21000, 8, 18);
 
-INSERT INTO PROVEEDOR_PRODUCTO (id_proveedor, id_producto, precio_costo) VALUES
-(1, 19, 2700), (1, 20, 5300), (1, 21, 2500), (1, 25, 540), (1, 26, 420), (1, 27, 360), (1, 31, 2900), (1, 32, 4100), (1, 33, 5900),
-(2, 1, 13700), (2, 2, 16100), (2, 3, 14300), (2, 10, 2650), (2, 11, 17400), (2, 12, 3200), (2, 13, 13100), (2, 14, 8800), (2, 15, 14300),
-(3, 19, 2850), (3, 22, 9600), (3, 23, 9300), (3, 24, 5350), (3, 28, 840), (3, 29, 420), (3, 30, 780),
-(4, 4, 7100), (4, 5, 10800), (4, 6, 7800), (4, 16, 24800), (4, 17, 21600), (4, 18, 12600), (4, 34, 9000), (4, 35, 12050), (4, 36, 18900),
-(5, 7, 19800), (5, 8, 9000), (5, 9, 13800);
+INSERT INTO COMPRA (id_proveedor, id_empleado) VALUES
+(1, 3),
+(2, 1),
+(3, 3),
+(4, 1),
+(5, 3),
+(2, 1);
 
-INSERT INTO PEDIDO_COMPRA (fecha, id_proveedor) VALUES
-('2026-09-15', 1),
-('2026-09-28', 2),
-('2026-10-10', 3),
-('2026-10-25', 4),
-('2026-11-12', 5),
-('2026-11-20', 2);
-
-INSERT INTO DETALLE_COMPRA (cantidad, precio_costo, id_compra, id_producto) VALUES
-(100, 2700, 1, 19),
-(50, 5300, 1, 20),
-(200, 540, 1, 25),
-(300, 360, 1, 27),
-(10, 13700, 2, 1),
-(12, 16100, 2, 2),
-(40, 2650, 2, 10),
-(15, 9600, 3, 22),
-(10, 9300, 3, 23),
-(80, 420, 3, 29),
-(8, 9000, 4, 34),
-(6, 12050, 4, 35),
-(10, 18900, 4, 36),
-(6, 19800, 5, 7),
-(15, 9000, 5, 8),
-(10, 13800, 5, 9),
-(8, 13100, 6, 13),
-(12, 8800, 6, 14),
-(20, 3200, 6, 12);
+INSERT INTO DETALLE_COMPRA (cantidad, fecha, precio_costo, id_compra, id_producto) VALUES
+(100, '2026-09-15', 2700, 1, 19),
+(50, '2026-09-15', 5300, 1, 20),
+(200, '2026-09-15', 540, 1, 25),
+(300, '2026-09-15', 360, 1, 27),
+(10, '2026-09-28', 13700, 2, 1),
+(12, '2026-09-28', 16100, 2, 2),
+(40, '2026-09-28', 2650, 2, 10),
+(15, '2026-10-10', 9600, 3, 22),
+(10, '2026-10-10', 9300, 3, 23),
+(80, '2026-10-10', 420, 3, 29),
+(8, '2026-10-25', 9000, 4, 34),
+(6, '2026-10-25', 12050, 4, 35),
+(10, '2026-10-25', 18900, 4, 36),
+(6, '2026-11-12', 19800, 5, 7),
+(15, '2026-11-12', 9000, 5, 8),
+(10, '2026-11-12', 13800, 5, 9),
+(8, '2026-11-20', 13100, 6, 13),
+(12, '2026-11-20', 8800, 6, 14),
+(20, '2026-11-20', 3200, 6, 12);
 
 SELECT nombre, precio, stock
 FROM PRODUCTO;
@@ -205,17 +191,25 @@ SELECT id_producto, SUM(cantidad) AS unidades_vendidas
 FROM DETALLE_VENTA
 GROUP BY id_producto;
 
-SELECT id_proveedor, COUNT(*) AS productos
-FROM PROVEEDOR_PRODUCTO
+SELECT id_proveedor, COUNT(*) AS compras
+FROM COMPRA
 GROUP BY id_proveedor;
 
-SELECT id_proveedor, precio_costo
-FROM PROVEEDOR_PRODUCTO
+SELECT id_compra, fecha, precio_costo
+FROM DETALLE_COMPRA
 WHERE id_producto = 19;
 
 SELECT *
-FROM PEDIDO_COMPRA
+FROM COMPRA
 WHERE id_proveedor = 2;
+
+SELECT id_empleado, COUNT(*) AS compras_registradas
+FROM COMPRA
+GROUP BY id_empleado;
+
+SELECT *
+FROM DETALLE_COMPRA
+WHERE fecha BETWEEN '2026-10-01' AND '2026-10-31';
 
 SELECT id_compra, SUM(cantidad * precio_costo) AS total_compra
 FROM DETALLE_COMPRA

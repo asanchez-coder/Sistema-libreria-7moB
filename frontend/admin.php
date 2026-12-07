@@ -1,34 +1,29 @@
 <?php
 // Panel de administración: solo entran los administradores. Dirección: /admin
-require __DIR__ . "/../backend/conn.php";
-$usuario = usuarioActual();
-if (!$usuario) {                      // nadie ingresó: primero tiene que ingresar
-    header("Location: ingresar");
-    exit;
-}
-$esAdmin = $usuario["rol"] == "admin";
-if (!$esAdmin) http_response_code(403);   // 403 = prohibido: es una cuenta de usuario común
+// Esta página no habla con el backend: cuenta.js le pregunta a la API quién ingresó.
+// Si nadie ingresó, te manda a ingresar. Si es un usuario común, admin.js muestra "Sin permiso".
+// Aunque alguien viera esta página, cada archivo del backend vuelve a revisar que sea admin (exigirAdmin).
 $pagina  = "admin";
 $titulo  = "Panel · Alomer";
-$scripts = $esAdmin ? ["productos.js", "admin.js"] : [];
+$scripts = ["productos.js", "admin.js"];
 include __DIR__ . "/includes/header.php";
 ?>
-<?php if (!$esAdmin): ?>
-  <main class="container gestion" id="contenido">
+  <!-- Se muestra si la cuenta es de usuario común -->
+  <main class="container gestion" id="sin-permiso" hidden>
     <h1>Sin permiso</h1>
     <p>El panel es solo para administradores. Tu cuenta es de usuario: podés comprar en la tienda.</p>
     <a class="button button-dark" href="inicio">Volver a la tienda</a>
   </main>
-<?php else: ?>
-  <!-- Menú del panel: cada botón muestra una pantalla (admin.js) -->
-  <nav class="menu-gestion" aria-label="Menú del panel">
+
+  <!-- Menú del panel: cada botón muestra una pantalla (admin.js). Se muestra solo si la cuenta es de administrador -->
+  <nav class="menu-gestion" id="menu-panel" aria-label="Menú del panel" hidden>
     <button type="button" data-ir="productos">Productos</button>
     <button type="button" data-ir="clientes">Clientes</button>
     <button type="button" data-ir="ventas">Reporte de ventas</button>
     <button type="button" data-ir="stock">Reporte de stock</button>
   </nav>
 
-  <main class="container gestion" id="contenido">
+  <main class="container gestion" id="contenido" hidden>
     <p class="aviso" id="aviso" role="status"></p>
 
     <section id="productos" hidden>
@@ -87,5 +82,4 @@ include __DIR__ . "/includes/header.php";
       <table class="tabla"></table>
     </section>
   </main>
-<?php endif; ?>
 <?php include __DIR__ . "/includes/pie.php"; ?>

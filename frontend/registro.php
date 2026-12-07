@@ -1,11 +1,7 @@
 <?php
 // Crear cuenta: DNI, nombre, apellido, email, dirección y contraseña. Dirección: /registro
-require __DIR__ . "/../backend/conn.php";
-$usuario = usuarioActual();
-if ($usuario) {                       // ya ingresó: no tiene sentido mostrar el formulario
-    header("Location: inicio");
-    exit;
-}
+// Esta página no habla con el backend: cuenta.js le pregunta a la API quién ingresó.
+// Si ya ingresaste, te manda a la tienda.
 $pagina  = "registro";
 $titulo  = "Crear cuenta · Alomer";
 $scripts = [];
